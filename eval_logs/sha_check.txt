@@ -40,6 +40,7 @@ eval_logs/seed_demo.txt: OK
 eval_logs/sha_check.txt: OK
 eval_logs/spdx_inventory.json: OK
 eval_logs/unmodified_fail.txt: OK
+eval_logs/verbatim_stdout_excerpts.txt: OK
 eval_logs/verify_milestones.py: OK
 instruction.md: OK
 milestones/DAG.json: OK

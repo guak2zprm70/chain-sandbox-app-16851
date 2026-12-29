@@ -3,7 +3,7 @@
   "killed": 32,
   "survived": 0,
   "kill_rate_percent": 100.0,
-  "duration_seconds": 8.688,
+  "duration_seconds": 8.974,
   "results": [
     {
       "mutant": "fee_divisor",

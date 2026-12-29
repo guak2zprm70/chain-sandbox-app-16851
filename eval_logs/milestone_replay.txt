@@ -1,5 +1,5 @@
-M1 m1_conversion PASS settled=2 elapsed_ms=0.259 merkle=dd3338cca1a83702
-M2 m2_finality_dedupe PASS settled=1 elapsed_ms=0.190 merkle=803ee5783533903c
-M3 m3_nonce_gates PASS settled=1 elapsed_ms=0.172 merkle=0b5291cb2efc56ff
-M4 m4_chunked_resume PASS settled=4 elapsed_ms=0.498 merkle=fa8301618897a232
+M1 m1_conversion PASS settled=2 elapsed_ms=0.261 merkle=dd3338cca1a83702
+M2 m2_finality_dedupe PASS settled=1 elapsed_ms=0.189 merkle=803ee5783533903c
+M3 m3_nonce_gates PASS settled=1 elapsed_ms=0.171 merkle=0b5291cb2efc56ff
+M4 m4_chunked_resume PASS settled=4 elapsed_ms=0.488 merkle=fa8301618897a232
 MILESTONE_REPLAY_PASS
