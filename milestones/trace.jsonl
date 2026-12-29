@@ -1,0 +1,4 @@
+{"input_tokens": null, "milestone_id": "M1", "output_tokens": null, "probe": "m1_conversion", "settled_count": 2, "timestamp": "2026-12-29T06:53:47.860760+00:00", "wait_ms": 0}
+{"input_tokens": null, "milestone_id": "M2", "output_tokens": null, "probe": "m2_finality_dedupe", "settled_count": 1, "timestamp": "2026-12-29T06:53:47.861504+00:00", "wait_ms": 0}
+{"input_tokens": null, "milestone_id": "M3", "output_tokens": null, "probe": "m3_nonce_gates", "settled_count": 1, "timestamp": "2026-12-29T06:53:47.862020+00:00", "wait_ms": 0}
+{"input_tokens": null, "milestone_id": "M4", "output_tokens": null, "probe": "m4_chunked_resume", "settled_count": 4, "timestamp": "2026-12-29T06:53:47.862595+00:00", "wait_ms": 0}

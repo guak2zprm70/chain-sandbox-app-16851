@@ -1,0 +1,57 @@
+{
+  "chunk_sizes": [],
+  "config": null,
+  "expected": {
+    "balances": {
+      "0x00000000000000000000000000000000000000fe": 50000,
+      "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": -20000002,
+      "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": 19949997,
+      "0xcccccccccccccccccccccccccccccccccccccccc": 5
+    },
+    "rejected_reasons": [],
+    "summary": {
+      "duplicate_count": 0,
+      "input_count": 2,
+      "merkle_root": "dd3338cca1a837027460242aff211e4abc71bf66c3fe988119c078649370c97b",
+      "orphaned_count": 0,
+      "pending_count": 0,
+      "rejected_count": 0,
+      "settled_count": 2,
+      "total_dust_fifths": 5,
+      "total_fees_setl": 50000,
+      "total_gross_setl": 20000007,
+      "total_net_setl": 19950007
+    }
+  },
+  "milestone": "M1",
+  "probe": "m1_conversion",
+  "probe_kind": "batch",
+  "records": [
+    {
+      "amount": "25.000003",
+      "block_number": 990,
+      "confirmations": 20,
+      "denom": "LEG",
+      "log_index": 0,
+      "nonce": 0,
+      "recipient": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "sender": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "canonical",
+      "tx_hash": "0x0000000000000000000000000000000000000000000000000000000000002329",
+      "tx_index": 0
+    },
+    {
+      "amount": "0.000007",
+      "block_number": 991,
+      "confirmations": 20,
+      "denom": "LEG",
+      "log_index": 0,
+      "nonce": 0,
+      "recipient": "0xcccccccccccccccccccccccccccccccccccccccc",
+      "sender": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status": "canonical",
+      "tx_hash": "0x000000000000000000000000000000000000000000000000000000000000232a",
+      "tx_index": 0
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "chunk_sizes": [
+    2
+  ],
+  "config": null,
+  "expected": {
+    "balances": {
+      "0x00000000000000000000000000000000000000fe": 54375,
+      "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": -18000000,
+      "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": 15455000,
+      "0xcccccccccccccccccccccccccccccccccccccccc": 1243750,
+      "0xdddddddddddddddddddddddddddddddddddddddd": 1246875
+    },
+    "rejected_reasons": [],
+    "summary": {
+      "duplicate_count": 0,
+      "input_count": 4,
+      "merkle_root": "fa8301618897a232af2e5831273f19178efd9a343692c5048d8da2318554f7b2",
+      "orphaned_count": 0,
+      "pending_count": 0,
+      "rejected_count": 0,
+      "settled_count": 4,
+      "total_dust_fifths": 0,
+      "total_fees_setl": 54375,
+      "total_gross_setl": 21750000,
+      "total_net_setl": 21695625
+    }
+  },
+  "milestone": "M4",
+  "probe": "m4_chunked_resume",
+  "probe_kind": "chunked",
+  "records": [
+    {
+      "amount": "10.000000",
+      "block_number": 990,
+      "confirmations": 20,
+      "denom": "LEG",
+      "log_index": 0,
+      "nonce": 0,
+      "recipient": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "sender": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "canonical",
+      "tx_hash": "0x0000000000000000000000000000000000000000000000000000000000002333",
+      "tx_index": 0
+    },
+    {
+      "amount": "10.000000",
+      "block_number": 1010,
+      "confirmations": 20,
+      "denom": "SETL",
+      "log_index": 0,
+      "nonce": 1,
+      "recipient": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "sender": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "canonical",
+      "tx_hash": "0x0000000000000000000000000000000000000000000000000000000000002334",
+      "tx_index": 0
+    },
+    {
+      "amount": "2.500000",
+      "block_number": 1011,
+      "confirmations": 20,
+      "denom": "SETL",
+      "log_index": 0,
+      "nonce": 0,
+      "recipient": "0xcccccccccccccccccccccccccccccccccccccccc",
+      "sender": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status": "canonical",
+      "tx_hash": "0x0000000000000000000000000000000000000000000000000000000000002335",
+      "tx_index": 0
+    },
+    {
+      "amount": "1.250000",
+      "block_number": 1012,
+      "confirmations": 20,
+      "denom": "SETL",
+      "log_index": 0,
+      "nonce": 0,
+      "recipient": "0xdddddddddddddddddddddddddddddddddddddddd",
+      "sender": "0xcccccccccccccccccccccccccccccccccccccccc",
+      "status": "canonical",
+      "tx_hash": "0x0000000000000000000000000000000000000000000000000000000000002336",
+      "tx_index": 0
+    }
+  ]
+}

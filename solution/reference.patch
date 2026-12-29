@@ -1,0 +1,626 @@
+diff --git a/environment/app/cli.py b/environment/app/cli.py
+index 997bf50..925327a 100644
+--- a/environment/app/cli.py
++++ b/environment/app/cli.py
+@@ -1,7 +1,9 @@
+-"""Legacy migration command line entrypoint.
++"""Migration command line entrypoint.
+ 
+-Reads a snapshot JSON file and writes a result JSON file. Chunked
+-mode and export outputs predate the upgrade contract.
++Reads a snapshot JSON file, migrates it in one batch or in checkpointed
++chunks, writes the full result JSON, and optionally writes CSV and
++markdown exports. Exit code 0 means the migration ran, 2 means the
++input or arguments were unusable.
+ """
+ 
+ import argparse
+@@ -9,7 +11,17 @@ import json
+ import sys
+ from pathlib import Path
+ 
+-from .settlement import migrate_batch
++from .exporter import rejected_csv, settlements_csv, summary_markdown
++from .settlement import CheckpointedMigrator, migrate_batch
++
++
++def _load(path):
++    payload = json.loads(Path(path).read_text(encoding="utf-8"))
++    if isinstance(payload, list):
++        return payload, None
++    if isinstance(payload, dict) and isinstance(payload.get("records"), list):
++        return payload["records"], payload.get("config")
++    raise ValueError("input must be a record list or an object with records")
+ 
+ 
+ def main(argv=None):
+@@ -19,17 +31,37 @@ def main(argv=None):
+     parser.add_argument("--chunk-size", type=int, default=None)
+     parser.add_argument("--csv-dir", default=None)
+     args = parser.parse_args(argv)
+-    payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
+-    if isinstance(payload, dict):
+-        records = payload.get("records", [])
+-        config = payload.get("config")
+-    else:
+-        records = payload
+-        config = None
+-    result = migrate_batch(records, config)
++    if args.chunk_size is not None and args.chunk_size <= 0:
++        print("error: chunk size must be positive", file=sys.stderr)
++        return 2
++    try:
++        records, config = _load(args.input)
++    except (OSError, ValueError) as exc:
++        print(f"error: cannot load input: {exc}", file=sys.stderr)
++        return 2
++    try:
++        if args.chunk_size:
++            migrator = CheckpointedMigrator(config)
++            for offset in range(0, len(records), args.chunk_size):
++                migrator.add_chunk(records[offset:offset + args.chunk_size])
++            result = migrator.finalize()
++        else:
++            result = migrate_batch(records, config)
++    except ValueError as exc:
++        print(f"error: invalid migration input: {exc}", file=sys.stderr)
++        return 2
+     Path(args.output).write_text(
+-        json.dumps(result["summary"], indent=2, sort_keys=True) + "\n",
++        json.dumps(result, indent=2, sort_keys=True) + "\n",
+         encoding="utf-8")
++    if args.csv_dir:
++        folder = Path(args.csv_dir)
++        folder.mkdir(parents=True, exist_ok=True)
++        (folder / "settlements.csv").write_text(
++            settlements_csv(result), encoding="utf-8")
++        (folder / "rejected.csv").write_text(
++            rejected_csv(result), encoding="utf-8")
++        (folder / "summary.md").write_text(
++            summary_markdown(result), encoding="utf-8")
+     return 0
+ 
+ 
+diff --git a/environment/app/exporter.py b/environment/app/exporter.py
+index e230e92..14716c7 100644
+--- a/environment/app/exporter.py
++++ b/environment/app/exporter.py
+@@ -1,8 +1,7 @@
+-"""Legacy export helpers, pre upgrade.
++"""Deterministic exports for a migration result."""
+ 
+-First pass exports for the operations team. The CSV shape and the
+-summary report predate the upgraded ledger format in instruction.md.
+-"""
++import csv
++import io
+ 
+ SETTLEMENT_COLUMNS = [
+     "tx_hash", "log_index", "block_number", "sender", "recipient",
+@@ -17,23 +16,31 @@ SUMMARY_KEYS = [
+ ]
+ 
+ 
++def _render(columns, rows):
++    buffer = io.StringIO()
++    writer = csv.writer(buffer, lineterminator="\n")
++    writer.writerow(columns)
++    for row in rows:
++        writer.writerow([row.get(column) for column in columns])
++    return buffer.getvalue()
++
++
+ def settlements_csv(result):
+-    lines = [",".join(SETTLEMENT_COLUMNS)]
+-    for entry in result["settlements"]:
+-        lines.append(",".join(str(entry[column])
+-                              for column in SETTLEMENT_COLUMNS))
+-    return "\n".join(lines) + "\n"
++    return _render(SETTLEMENT_COLUMNS, result["settlements"])
+ 
+ 
+ def rejected_csv(result):
+-    lines = ["tx_hash,log_index,reason"]
+-    for entry in result["rejected"]:
+-        lines.append(f"{entry['tx_hash']},{entry['log_index']},"
+-                     f"{entry['reason']}")
+-    return "\n".join(lines) + "\n"
++    return _render(["tx_hash", "log_index", "reason"], result["rejected"])
+ 
+ 
+ def summary_markdown(result):
+     summary = result["summary"]
+-    return ("# Settlement migration summary\n\n"
+-            f"Settled: {summary['settled_count']}\n")
++    lines = [
++        "# Settlement migration summary",
++        "",
++        "| Metric | Value |",
++        "| --- | --- |",
++    ]
++    for key in SUMMARY_KEYS:
++        lines.append(f"| {key} | {summary[key]} |")
++    return "\n".join(lines) + "\n"
+diff --git a/environment/app/settlement.py b/environment/app/settlement.py
+index 6008b11..dc7340c 100644
+--- a/environment/app/settlement.py
++++ b/environment/app/settlement.py
+@@ -1,16 +1,18 @@
+-"""Legacy settlement importer, pre upgrade.
++"""Canonical settlement migration engine for the chain sandbox.
+ 
+-This is the starter engine shipped with the task. It reads legacy records
+-and produces a first pass ledger, but it predates the upgrade rules in
+-instruction.md. Amounts still flow through float arithmetic, finality and
+-replay protection are missing, and the denomination conversion has not
+-been wired in yet.
++Migrates legacy chain settlement records into the upgraded ledger format.
++All money math is integer minor units. No floats touch an amount.
+ """
+ 
+ import hashlib
+ import json
++import re
+ 
++ADDRESS_RE = re.compile(r"^0x[0-9a-fA-F]{40}$")
++TX_HASH_RE = re.compile(r"^0x[0-9a-fA-F]{64}$")
++AMOUNT_RE = re.compile(r"^(0|[1-9][0-9]*)(\.[0-9]{1,6})?$")
+ ZERO_ADDRESS = "0x" + "0" * 40
++MINOR_PER_UNIT = 1000000
+ GENESIS_STATE_HASH = hashlib.sha256(b"chain-sandbox-genesis").hexdigest()
+ 
+ DEFAULT_CONFIG = {
+@@ -23,141 +25,387 @@ DEFAULT_CONFIG = {
+     "max_amount_minor": 10 ** 15,
+ }
+ 
++REQUIRED_FIELDS = (
++    "tx_hash", "log_index", "block_number", "tx_index", "sender",
++    "recipient", "amount", "denom", "nonce", "confirmations", "status",
++)
++
+ 
+ def normalize_address(value):
+-    if not isinstance(value, str):
++    if not isinstance(value, str) or not ADDRESS_RE.match(value.strip()):
+         raise ValueError("invalid_address")
+     return value.strip().lower()
+ 
+ 
+ def normalize_tx_hash(value):
+-    if not isinstance(value, str):
++    if not isinstance(value, str) or not TX_HASH_RE.match(value.strip()):
+         raise ValueError("invalid_tx_hash")
+     return value.strip().lower()
+ 
+ 
+ def parse_amount(value):
+-    return int(round(float(value) * 1000000))
++    """Parse a decimal string into integer minor units, 6 decimal places."""
++    if not isinstance(value, str) or not AMOUNT_RE.match(value.strip()):
++        raise ValueError("invalid_amount")
++    text = value.strip()
++    if "." in text:
++        whole, frac = text.split(".")
++    else:
++        whole, frac = text, ""
++    return int(whole) * MINOR_PER_UNIT + int((frac + "000000")[:6])
++
++
++def _is_int(value):
++    return isinstance(value, int) and not isinstance(value, bool)
+ 
+ 
+ def resolve_config(config):
+     cfg = dict(DEFAULT_CONFIG)
+     if config:
++        if not isinstance(config, dict):
++            raise ValueError("config must be a dict")
+         cfg.update(config)
++    if not _is_int(cfg["upgrade_block"]) or cfg["upgrade_block"] < 0:
++        raise ValueError("upgrade_block must be a non-negative int")
++    if not _is_int(cfg["finality_depth"]) or cfg["finality_depth"] < 0:
++        raise ValueError("finality_depth must be a non-negative int")
++    if not _is_int(cfg["fee_bps"]) or cfg["fee_bps"] < 0 or cfg["fee_bps"] > 1000:
++        raise ValueError("fee_bps must be between 0 and 1000")
++    if not _is_int(cfg["max_amount_minor"]) or cfg["max_amount_minor"] <= 0:
++        raise ValueError("max_amount_minor must be a positive int")
++    cfg["fee_vault"] = normalize_address(cfg["fee_vault"])
++    cfg["frozen_addresses"] = sorted(
++        {normalize_address(item) for item in cfg["frozen_addresses"]}
++    )
++    nonces = {}
++    for address, nonce in dict(cfg["starting_nonces"]).items():
++        if not _is_int(nonce) or nonce < 0:
++            raise ValueError("starting nonce must be a non-negative int")
++        nonces[normalize_address(address)] = nonce
++    cfg["starting_nonces"] = nonces
+     return cfg
+ 
+ 
+ def settlement_leaf(entry):
+     line = ":".join([
+-        entry["tx_hash"], str(entry["log_index"]), entry["sender"],
+-        entry["recipient"], str(entry["net_setl"]), str(entry["fee_setl"]),
++        entry["tx_hash"],
++        str(entry["log_index"]),
++        entry["sender"],
++        entry["recipient"],
++        str(entry["net_setl"]),
++        str(entry["fee_setl"]),
+         str(entry["nonce"]),
+     ])
+     return hashlib.sha256(line.encode("utf-8")).hexdigest()
+ 
+ 
+ def compute_merkle_root(settlements):
+-    return hashlib.sha256(b"").hexdigest()
++    if not settlements:
++        return hashlib.sha256(b"").hexdigest()
++    level = [bytes.fromhex(entry.get("leaf") or settlement_leaf(entry))
++             for entry in settlements]
++    while len(level) > 1:
++        nxt = []
++        for i in range(0, len(level), 2):
++            left = level[i]
++            right = level[i + 1] if i + 1 < len(level) else left
++            nxt.append(hashlib.sha256(left + right).digest())
++        level = nxt
++    return level[0].hex()
+ 
+ 
+-def migrate_batch(records, config=None):
+-    cfg = resolve_config(config)
+-    settlements = []
+-    balances = {}
+-    for record in records:
+-        amount = parse_amount(record["amount"])
++def _sort_key(record):
++    if not isinstance(record, dict):
++        return (10 ** 18, 10 ** 18, 10 ** 18, "")
++    block = record.get("block_number")
++    tx_index = record.get("tx_index")
++    log_index = record.get("log_index")
++    return (
++        block if _is_int(block) else 10 ** 18,
++        tx_index if _is_int(tx_index) else 10 ** 18,
++        log_index if _is_int(log_index) else 10 ** 18,
++        str(record.get("tx_hash", "")),
++    )
++
++
++class _Engine:
++    def __init__(self, config):
++        self.cfg = resolve_config(config)
++        self.frozen = set(self.cfg["frozen_addresses"])
++        self.next_nonce = dict(self.cfg["starting_nonces"])
++        self.seen = {}
++        self.settlements = []
++        self.pending = []
++        self.rejected = []
++        self.balances = {}
++        self.input_count = 0
++        self.duplicate_count = 0
++        self.orphaned_count = 0
++
++    def _reject(self, record, reason):
++        raw_hash = record.get("tx_hash") if isinstance(record, dict) else None
++        try:
++            shown = normalize_tx_hash(raw_hash)
++        except ValueError:
++            shown = str(raw_hash)[:80] if raw_hash is not None else None
++        log_index = record.get("log_index") if isinstance(record, dict) else None
++        self.rejected.append({
++            "tx_hash": shown,
++            "log_index": log_index if _is_int(log_index) else None,
++            "reason": reason,
++        })
++
++    def _credit(self, address, delta):
++        self.balances[address] = self.balances.get(address, 0) + delta
++
++    def process(self, records):
++        for record in sorted(records, key=_sort_key):
++            self.input_count += 1
++            self._process_one(record)
++
++    def _process_one(self, record):
++        if not isinstance(record, dict) or any(
++                field not in record for field in REQUIRED_FIELDS):
++            self._reject(record if isinstance(record, dict) else {},
++                         "malformed_record")
++            return
++        for field in ("log_index", "block_number", "tx_index", "nonce",
++                      "confirmations"):
++            if not _is_int(record[field]) or record[field] < 0:
++                self._reject(record, "malformed_record")
++                return
++        if record["status"] not in ("canonical", "orphaned"):
++            self._reject(record, "malformed_record")
++            return
++        if record["denom"] not in ("LEG", "SETL"):
++            self._reject(record, "unknown_denom")
++            return
++        try:
++            tx_hash = normalize_tx_hash(record["tx_hash"])
++        except ValueError:
++            self._reject(record, "invalid_tx_hash")
++            return
++        try:
++            sender = normalize_address(record["sender"])
++            recipient = normalize_address(record["recipient"])
++        except ValueError:
++            self._reject(record, "invalid_address")
++            return
++        if sender == ZERO_ADDRESS or recipient == ZERO_ADDRESS:
++            self._reject(record, "invalid_address")
++            return
++        if sender == recipient:
++            self._reject(record, "self_transfer")
++            return
++        try:
++            amount_minor = parse_amount(record["amount"])
++        except ValueError:
++            self._reject(record, "invalid_amount")
++            return
++        if amount_minor == 0:
++            self._reject(record, "invalid_amount")
++            return
++        if amount_minor > self.cfg["max_amount_minor"]:
++            self._reject(record, "amount_too_large")
++            return
++        pre_upgrade = record["block_number"] < self.cfg["upgrade_block"]
++        if record["denom"] == "SETL" and pre_upgrade:
++            self._reject(record, "denom_not_active")
++            return
++        if record["denom"] == "LEG" and not pre_upgrade:
++            self._reject(record, "denom_retired")
++            return
++        if sender in self.frozen or recipient in self.frozen:
++            self._reject(record, "frozen_account")
++            return
++        if record["status"] == "orphaned":
++            self.orphaned_count += 1
++            return
++        fingerprint = (sender, recipient, amount_minor, record["denom"],
++                       record["nonce"], record["block_number"])
++        key = (tx_hash, record["log_index"])
++        if key in self.seen:
++            if self.seen[key] == fingerprint:
++                self.duplicate_count += 1
++            else:
++                self._reject(record, "duplicate_conflict")
++            return
++        if record["confirmations"] < self.cfg["finality_depth"]:
++            self.seen[key] = fingerprint
++            self.pending.append({
++                "tx_hash": tx_hash,
++                "log_index": record["log_index"],
++                "sender": sender,
++                "nonce": record["nonce"],
++                "confirmations": record["confirmations"],
++                "required_confirmations": self.cfg["finality_depth"],
++            })
++            return
++        expected = self.next_nonce.get(sender, 0)
++        if record["nonce"] < expected:
++            self._reject(record, "nonce_replay")
++            return
++        if record["nonce"] > expected:
++            self._reject(record, "nonce_gap")
++            return
++        if record["denom"] == "LEG":
++            gross = amount_minor * 4 // 5
++            dust_fifths = amount_minor * 4 - gross * 5
++        else:
++            gross = amount_minor
++            dust_fifths = 0
++        fee = gross * self.cfg["fee_bps"] // 10000
++        net = gross - fee
+         entry = {
+-            "tx_hash": normalize_tx_hash(record["tx_hash"]),
++            "tx_hash": tx_hash,
+             "log_index": record["log_index"],
+             "block_number": record["block_number"],
+-            "sender": normalize_address(record["sender"]),
+-            "recipient": normalize_address(record["recipient"]),
++            "sender": sender,
++            "recipient": recipient,
+             "denom_in": record["denom"],
+-            "amount_minor_in": amount,
+-            "gross_setl": amount,
+-            "fee_setl": 0,
+-            "net_setl": amount,
+-            "dust_fifths": 0,
++            "amount_minor_in": amount_minor,
++            "gross_setl": gross,
++            "fee_setl": fee,
++            "net_setl": net,
++            "dust_fifths": dust_fifths,
+             "nonce": record["nonce"],
+         }
+         entry["leaf"] = settlement_leaf(entry)
+-        settlements.append(entry)
+-        balances[entry["sender"]] = balances.get(entry["sender"], 0) - amount
+-        balances[entry["recipient"]] = (
+-            balances.get(entry["recipient"], 0) + amount)
+-    summary = {
+-        "input_count": len(settlements),
+-        "settled_count": len(settlements),
+-        "pending_count": 0,
+-        "rejected_count": 0,
+-        "duplicate_count": 0,
+-        "orphaned_count": 0,
+-        "total_gross_setl": sum(e["gross_setl"] for e in settlements),
+-        "total_net_setl": sum(e["net_setl"] for e in settlements),
+-        "total_fees_setl": 0,
+-        "total_dust_fifths": 0,
+-        "merkle_root": compute_merkle_root(settlements),
+-    }
+-    return {
+-        "settlements": settlements,
+-        "pending": [],
+-        "rejected": [],
+-        "balances": {a: v for a, v in sorted(balances.items()) if v != 0},
+-        "summary": summary,
+-    }
++        self.settlements.append(entry)
++        self.seen[key] = fingerprint
++        self.next_nonce[sender] = expected + 1
++        self._credit(sender, -gross)
++        self._credit(recipient, net)
++        self._credit(self.cfg["fee_vault"], fee)
++
++    def result(self):
++        balances = {addr: value for addr, value in sorted(self.balances.items())
++                    if value != 0}
++        summary = {
++            "input_count": self.input_count,
++            "settled_count": len(self.settlements),
++            "pending_count": len(self.pending),
++            "rejected_count": len(self.rejected),
++            "duplicate_count": self.duplicate_count,
++            "orphaned_count": self.orphaned_count,
++            "total_gross_setl": sum(e["gross_setl"] for e in self.settlements),
++            "total_net_setl": sum(e["net_setl"] for e in self.settlements),
++            "total_fees_setl": sum(e["fee_setl"] for e in self.settlements),
++            "total_dust_fifths": sum(e["dust_fifths"] for e in self.settlements),
++            "merkle_root": compute_merkle_root(self.settlements),
++        }
++        return {
++            "settlements": list(self.settlements),
++            "pending": list(self.pending),
++            "rejected": list(self.rejected),
++            "balances": balances,
++            "summary": summary,
++        }
++
++
++def migrate_batch(records, config=None):
++    engine = _Engine(config)
++    engine.process(list(records))
++    return engine.result()
+ 
+ 
+ def reconcile(expected_balances, result):
+-    return {"ok": True, "mismatches": []}
++    actual = result.get("balances", {})
++    expected = {}
++    for address, value in dict(expected_balances).items():
++        expected[normalize_address(address)] = value
++    mismatches = []
++    for address in sorted(set(expected) | set(actual)):
++        want = expected.get(address, 0)
++        got = actual.get(address, 0)
++        if want != got:
++            mismatches.append({
++                "address": address,
++                "expected": want,
++                "actual": got,
++            })
++    return {"ok": not mismatches, "mismatches": mismatches}
++
++
++def _canonical_json(value):
++    return json.dumps(value, sort_keys=True, separators=(",", ":"),
++                      default=str)
+ 
+ 
+ class CheckpointedMigrator:
+-    """Starter chunk wrapper. State is kept in memory only."""
++    """Chunked migration with a hash chained, resumable checkpoint state."""
+ 
+     def __init__(self, config=None):
+-        self.config = config
+-        self.records = []
++        self.engine = _Engine(config)
+         self.chunk_index = 0
+         self.state_hash = GENESIS_STATE_HASH
+ 
+     def add_chunk(self, records):
+         records = list(records)
+-        payload = self.state_hash + json.dumps(records, sort_keys=True,
+-                                               default=str)
++        payload = self.state_hash + _canonical_json(records)
+         self.state_hash = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+-        self.records.extend(records)
++        self.engine.process(records)
+         self.chunk_index += 1
++        summary = self.engine.result()["summary"]
+         return {
+             "chunk_index": self.chunk_index,
+-            "processed_total": len(self.records),
+-            "settled_total": len(self.records),
+-            "pending_total": 0,
+-            "rejected_total": 0,
++            "processed_total": summary["input_count"],
++            "settled_total": summary["settled_count"],
++            "pending_total": summary["pending_count"],
++            "rejected_total": summary["rejected_count"],
+             "state_hash": self.state_hash,
+         }
+ 
+     def export_state(self):
+-        return {
++        engine = self.engine
++        state = {
+             "version": 1,
+-            "config": resolve_config(self.config),
++            "config": engine.cfg,
+             "chunk_index": self.chunk_index,
+             "state_hash": self.state_hash,
+-            "records": self.records,
+-            "checksum": hashlib.sha256(
+-                json.dumps(self.records, sort_keys=True,
+-                           default=str).encode("utf-8")).hexdigest(),
++            "next_nonce": engine.next_nonce,
++            "seen": [[key[0], key[1], list(value)]
++                     for key, value in sorted(engine.seen.items())],
++            "settlements": engine.settlements,
++            "pending": engine.pending,
++            "rejected": engine.rejected,
++            "balances": engine.balances,
++            "input_count": engine.input_count,
++            "duplicate_count": engine.duplicate_count,
++            "orphaned_count": engine.orphaned_count,
+         }
++        state["checksum"] = hashlib.sha256(
++            _canonical_json(state).encode("utf-8")).hexdigest()
++        return state
+ 
+     @classmethod
+     def from_state(cls, state):
+-        migrator = cls(state.get("config"))
+-        migrator.records = list(state.get("records", []))
+-        migrator.chunk_index = state.get("chunk_index", 0)
+-        migrator.state_hash = state.get("state_hash", GENESIS_STATE_HASH)
++        if not isinstance(state, dict) or "checksum" not in state:
++            raise ValueError("state checksum mismatch")
++        body = {key: value for key, value in state.items()
++                if key != "checksum"}
++        digest = hashlib.sha256(
++            _canonical_json(body).encode("utf-8")).hexdigest()
++        if digest != state["checksum"]:
++            raise ValueError("state checksum mismatch")
++        migrator = cls(state["config"])
++        engine = migrator.engine
++        migrator.chunk_index = state["chunk_index"]
++        migrator.state_hash = state["state_hash"]
++        engine.next_nonce = dict(state["next_nonce"])
++        engine.seen = {(item[0], item[1]): tuple(item[2])
++                       for item in state["seen"]}
++        engine.settlements = list(state["settlements"])
++        engine.pending = list(state["pending"])
++        engine.rejected = list(state["rejected"])
++        engine.balances = dict(state["balances"])
++        engine.input_count = state["input_count"]
++        engine.duplicate_count = state["duplicate_count"]
++        engine.orphaned_count = state["orphaned_count"]
+         return migrator
+ 
+     def finalize(self):
+-        result = migrate_batch(self.records, self.config)
++        result = self.engine.result()
+         result["checkpoint"] = {
+             "chunks": self.chunk_index,
+             "state_hash": self.state_hash,
