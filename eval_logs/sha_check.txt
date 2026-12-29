@@ -45,6 +45,7 @@ instruction.md: OK
 milestones/DAG.json: OK
 milestones/trace.jsonl: OK
 solution/alt_impl.patch: OK
+solution/apply_patch.py: OK
 solution/reference.patch: OK
 solution/solve.sh: OK
 task.yaml: OK

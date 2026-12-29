@@ -48,8 +48,10 @@ def main():
                 ROOT, work, dirs_exist_ok=True,
                 ignore=shutil.ignore_patterns(".git", "__pycache__",
                                               ".pytest_cache"))
-            subprocess.run(["git", "apply", "solution/reference.patch"],
-                           cwd=work, check=True, capture_output=True)
+            subprocess.run(
+                [sys.executable, str(ROOT / "solution" / "apply_patch.py"),
+                 str(work), str(work / "solution" / "reference.patch")],
+                check=True, capture_output=True)
             target = work / TARGET
             text = target.read_text(encoding="utf-8")
             if text.count(old) != 1:

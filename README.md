@@ -27,7 +27,8 @@ Layout, in runbook order:
 3. `tests/` holds the behavior suite and the anti cheat suite. The
    unmodified starter fails the behavior suite.
 4. `solution/` holds the reference patch, a second distinct
-   implementation patch, and `solve.sh`. Both patches pass the full
+   implementation patch, `solve.sh`, and `apply_patch.py`, a standard
+   library only unified diff applier. Both patches pass the full
    suite in clean copies.
 5. `milestones/` and `checkpoints/` hold the M1 to M4 dependency graph,
    the timing trace, and one checkpoint folder per milestone.
@@ -47,7 +48,10 @@ The verifier copies the tree into temporary clean rooms, proves the
 starter fails, applies each patch in its own copy, replays the
 milestones, runs negative controls and mutation testing, scans
 licensing, and rebuilds the checksum manifest. It needs only Python
-3.12 and git apply. Pinned versions: Python 3.12.7 base image, zero
+3.12: patch application uses the standard library applier in
+`solution/apply_patch.py`, so the slim verifier image needs no
+external version control or patch binary. Pinned versions: Python
+3.12.7 base image, zero
 third party packages. Teardown after a container run is the compose
 down command at the top, which removes containers, volumes, and
 orphans in one step.

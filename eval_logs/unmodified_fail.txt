@@ -3,7 +3,7 @@
 ERROR: test_cli_batch_and_exports (test_outputs.ExporterAndCliTests.test_cli_batch_and_exports)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 555, in test_cli_batch_and_exports
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 555, in test_cli_batch_and_exports
     self.assertEqual(result["summary"]["settled_count"], 1)
                      ~~~~~~^^^^^^^^^^^
 KeyError: 'summary'
@@ -12,7 +12,7 @@ KeyError: 'summary'
 ERROR: test_cli_chunked_matches_batch_summary (test_outputs.ExporterAndCliTests.test_cli_chunked_matches_batch_summary)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 571, in test_cli_chunked_matches_batch_summary
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 571, in test_cli_chunked_matches_batch_summary
     self.assertEqual(result["checkpoint"]["chunks"], 3)
                      ~~~~~~^^^^^^^^^^^^^^
 KeyError: 'checkpoint'
@@ -21,10 +21,10 @@ KeyError: 'checkpoint'
 ERROR: test_cli_rejects_bad_input (test_outputs.ExporterAndCliTests.test_cli_rejects_bad_input)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 580, in test_cli_rejects_bad_input
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 580, in test_cli_rejects_bad_input
     self.assertEqual(cli_main([str(missing), str(target)]), 2)
                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.dmZ7scHnaI/nop/environment/app/cli.py", line 22, in main
+  File "/tmp/tmp.OlTqEXBIWr/nop/environment/app/cli.py", line 22, in main
     payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
@@ -33,13 +33,13 @@ Traceback (most recent call last):
   File "/usr/lib/python3.12/pathlib.py", line 1015, in open
     return io.open(self, mode, buffering, encoding, errors, newline)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpau6ijdcb/missing.json'
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpit3e3zk7/missing.json'
 
 ======================================================================
 ERROR: test_rejected_csv_and_summary_markdown (test_outputs.ExporterAndCliTests.test_rejected_csv_and_summary_markdown)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 534, in test_rejected_csv_and_summary_markdown
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 534, in test_rejected_csv_and_summary_markdown
     f"{result['rejected'][0]['tx_hash']},0,nonce_gap"])
        ~~~~~~~~~~~~~~~~~~^^^
 IndexError: list index out of range
@@ -48,7 +48,7 @@ IndexError: list index out of range
 ERROR: test_custom_fee_vault (test_outputs.SettlementTests.test_custom_fee_vault)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 139, in test_custom_fee_vault
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 139, in test_custom_fee_vault
     self.assertEqual(result["balances"][CAROL], 25000)
                      ~~~~~~~~~~~~~~~~~~^^^^^^^
 KeyError: '0xcccccccccccccccccccccccccccccccccccccccc'
@@ -57,10 +57,10 @@ KeyError: '0xcccccccccccccccccccccccccccccccccccccccc'
 ERROR: test_malformed_records (test_outputs.SettlementTests.test_malformed_records)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 244, in test_malformed_records
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 244, in test_malformed_records
     self.assertEqual(reasons(migrate_batch([missing])),
                              ^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.dmZ7scHnaI/nop/environment/app/settlement.py", line 81, in migrate_batch
+  File "/tmp/tmp.OlTqEXBIWr/nop/environment/app/settlement.py", line 81, in migrate_batch
     "nonce": record["nonce"],
              ~~~~~~^^^^^^^^^
 KeyError: 'nonce'
@@ -69,7 +69,7 @@ KeyError: 'nonce'
 FAIL: test_resume_keeps_duplicate_and_nonce_state (test_outputs.ChunkedMigrationTests.test_resume_keeps_duplicate_and_nonce_state)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 390, in test_resume_keeps_duplicate_and_nonce_state
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 390, in test_resume_keeps_duplicate_and_nonce_state
     self.assertEqual(final["summary"]["duplicate_count"], 1)
 AssertionError: 0 != 1
 
@@ -77,7 +77,7 @@ AssertionError: 0 != 1
 FAIL: test_tampered_state_rejected (test_outputs.ChunkedMigrationTests.test_tampered_state_rejected)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 398, in test_tampered_state_rejected
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 398, in test_tampered_state_rejected
     with self.assertRaises(ValueError):
 AssertionError: ValueError not raised
 
@@ -85,7 +85,7 @@ AssertionError: ValueError not raised
 FAIL: test_settlements_csv_shape (test_outputs.ExporterAndCliTests.test_settlements_csv_shape)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 528, in test_settlements_csv_shape
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 528, in test_settlements_csv_shape
     self.assertIn(",25000,9975000,", lines[1])
 AssertionError: ',25000,9975000,' not found in '0x000000000000000000000000000000000000000000000000000000000000001d,0,1010,0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,SETL,10000000,10000000,0,10000000,0,0,e12d70d8d14a6a86f425846fdfc5fd4d747a88a12bd6ea9a87f154dfd54edffe'
 
@@ -93,7 +93,7 @@ AssertionError: ',25000,9975000,' not found in '0x000000000000000000000000000000
 FAIL: test_large_snapshot_accounting (test_outputs.LargeSnapshotTests.test_large_snapshot_accounting)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 598, in test_large_snapshot_accounting
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 598, in test_large_snapshot_accounting
     self.assertEqual(summary["settled_count"], 600)
 AssertionError: 621 != 600
 
@@ -101,7 +101,7 @@ AssertionError: 621 != 600
 FAIL: test_leaf_and_single_root (test_outputs.MerkleAndReconcileTests.test_leaf_and_single_root)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 306, in test_leaf_and_single_root
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 306, in test_leaf_and_single_root
     self.assertEqual(entry["leaf"],
 AssertionError: 'ba70a4a27602609c4bad489d05160bf56dd3b37df6b1709e0a32edb831b2a1ed' != 'e54fbfd4b4c45af0f497a457e01269ca9e44c6843c9606712fcd012ece18955b'
 - ba70a4a27602609c4bad489d05160bf56dd3b37df6b1709e0a32edb831b2a1ed
@@ -112,7 +112,7 @@ AssertionError: 'ba70a4a27602609c4bad489d05160bf56dd3b37df6b1709e0a32edb831b2a1e
 FAIL: test_merkle_changes_with_amount (test_outputs.MerkleAndReconcileTests.test_merkle_changes_with_amount)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 322, in test_merkle_changes_with_amount
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 322, in test_merkle_changes_with_amount
     self.assertNotEqual(one["summary"]["merkle_root"],
 AssertionError: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' == 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
 
@@ -120,7 +120,7 @@ AssertionError: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b85
 FAIL: test_merkle_odd_leaf_duplication (test_outputs.MerkleAndReconcileTests.test_merkle_odd_leaf_duplication)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 317, in test_merkle_odd_leaf_duplication
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 317, in test_merkle_odd_leaf_duplication
     self.assertEqual(compute_merkle_root(result["settlements"]), expected)
 AssertionError: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' != 'c0e80374705bb988a98cb5498889a90041a0c63b2910ed8753acf854a232a6d3'
 - e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
@@ -131,7 +131,7 @@ AssertionError: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b85
 FAIL: test_reconcile_ok_and_mismatch (test_outputs.MerkleAndReconcileTests.test_reconcile_ok_and_mismatch)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 332, in test_reconcile_ok_and_mismatch
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 332, in test_reconcile_ok_and_mismatch
     self.assertFalse(bad["ok"])
 AssertionError: True is not false
 
@@ -139,7 +139,7 @@ AssertionError: True is not false
 FAIL: test_normalize_address_case (test_outputs.ParseAndNormalizeTests.test_normalize_address_case)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 82, in test_normalize_address_case
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 82, in test_normalize_address_case
     with self.assertRaises(ValueError):
 AssertionError: ValueError not raised
 
@@ -147,7 +147,7 @@ AssertionError: ValueError not raised
 FAIL: test_normalize_tx_hash (test_outputs.ParseAndNormalizeTests.test_normalize_tx_hash)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 91, in test_normalize_tx_hash
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 91, in test_normalize_tx_hash
     with self.assertRaises(ValueError):
 AssertionError: ValueError not raised
 
@@ -155,7 +155,7 @@ AssertionError: ValueError not raised
 FAIL: test_parse_rejects_bad_forms (test_outputs.ParseAndNormalizeTests.test_parse_rejects_bad_forms)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 72, in test_parse_rejects_bad_forms
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 72, in test_parse_rejects_bad_forms
     with self.assertRaises(ValueError, msg=bad):
 AssertionError: ValueError not raised : 1e3
 
@@ -163,7 +163,7 @@ AssertionError: ValueError not raised : 1e3
 FAIL: test_parse_rejects_non_strings (test_outputs.ParseAndNormalizeTests.test_parse_rejects_non_strings)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 77, in test_parse_rejects_non_strings
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 77, in test_parse_rejects_non_strings
     with self.assertRaises(ValueError):
 AssertionError: ValueError not raised
 
@@ -171,7 +171,7 @@ AssertionError: ValueError not raised
 FAIL: test_parse_whole_and_fraction (test_outputs.ParseAndNormalizeTests.test_parse_whole_and_fraction)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 65, in test_parse_whole_and_fraction
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 65, in test_parse_whole_and_fraction
     self.assertEqual(parse_amount("999999999999.999999"),
 AssertionError: 1000000000000000000 != 999999999999999999
 
@@ -179,7 +179,7 @@ AssertionError: 1000000000000000000 != 999999999999999999
 FAIL: test_duplicate_conflict_on_block_change (test_outputs.ScaleAndInterplayTests.test_duplicate_conflict_on_block_change)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 444, in test_duplicate_conflict_on_block_change
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 444, in test_duplicate_conflict_on_block_change
     self.assertEqual(reasons(result), ["duplicate_conflict"])
 AssertionError: Lists differ: [] != ['duplicate_conflict']
 
@@ -194,7 +194,7 @@ First extra element 0:
 FAIL: test_fee_bps_upper_boundary (test_outputs.ScaleAndInterplayTests.test_fee_bps_upper_boundary)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 448, in test_fee_bps_upper_boundary
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 448, in test_fee_bps_upper_boundary
     self.assertEqual(result["settlements"][0]["fee_setl"], 1000000)
 AssertionError: 0 != 1000000
 
@@ -202,7 +202,7 @@ AssertionError: 0 != 1000000
 FAIL: test_mixed_case_addresses_share_nonce_and_balance (test_outputs.ScaleAndInterplayTests.test_mixed_case_addresses_share_nonce_and_balance)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 459, in test_mixed_case_addresses_share_nonce_and_balance
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 459, in test_mixed_case_addresses_share_nonce_and_balance
     self.assertEqual(result["balances"][BOB], 19950000)
 AssertionError: 20000000 != 19950000
 
@@ -210,7 +210,7 @@ AssertionError: 20000000 != 19950000
 FAIL: test_orphaned_duplicate_of_pending_still_ignored (test_outputs.ScaleAndInterplayTests.test_orphaned_duplicate_of_pending_still_ignored)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 492, in test_orphaned_duplicate_of_pending_still_ignored
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 492, in test_orphaned_duplicate_of_pending_still_ignored
     self.assertEqual(result["summary"]["pending_count"], 1)
 AssertionError: 0 != 1
 
@@ -218,7 +218,7 @@ AssertionError: 0 != 1
 FAIL: test_reconcile_extra_expected_address (test_outputs.ScaleAndInterplayTests.test_reconcile_extra_expected_address)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 484, in test_reconcile_extra_expected_address
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 484, in test_reconcile_extra_expected_address
     self.assertFalse(verdict["ok"])
 AssertionError: True is not false
 
@@ -226,7 +226,7 @@ AssertionError: True is not false
 FAIL: test_resume_after_pending_keeps_gap (test_outputs.ScaleAndInterplayTests.test_resume_after_pending_keeps_gap)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 476, in test_resume_after_pending_keeps_gap
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 476, in test_resume_after_pending_keeps_gap
     self.assertEqual(final["summary"]["pending_count"], 1)
 AssertionError: 0 != 1
 
@@ -234,7 +234,7 @@ AssertionError: 0 != 1
 FAIL: test_seed_snapshot_shape (test_outputs.SeedSnapshotTests.test_seed_snapshot_shape)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 503, in test_seed_snapshot_shape
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 503, in test_seed_snapshot_shape
     self.assertEqual(summary["settled_count"], 6)
 AssertionError: 11 != 6
 
@@ -242,7 +242,7 @@ AssertionError: 11 != 6
 FAIL: test_address_and_self_transfer_rejections (test_outputs.SettlementTests.test_address_and_self_transfer_rejections)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 222, in test_address_and_self_transfer_rejections
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 222, in test_address_and_self_transfer_rejections
     self.assertEqual(reasons(migrate_batch(
 AssertionError: Lists differ: [] != ['invalid_address']
 
@@ -257,7 +257,7 @@ First extra element 0:
 FAIL: test_amount_rejections (test_outputs.SettlementTests.test_amount_rejections)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 232, in test_amount_rejections
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 232, in test_amount_rejections
     self.assertEqual(reasons(migrate_batch(
 AssertionError: Lists differ: [] != ['invalid_amount']
 
@@ -272,7 +272,7 @@ First extra element 0:
 FAIL: test_basic_setl_fee_and_balances (test_outputs.SettlementTests.test_basic_setl_fee_and_balances)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 100, in test_basic_setl_fee_and_balances
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 100, in test_basic_setl_fee_and_balances
     self.assertEqual(entry["fee_setl"], 25000)
 AssertionError: 0 != 25000
 
@@ -280,7 +280,7 @@ AssertionError: 0 != 25000
 FAIL: test_canonical_ordering (test_outputs.SettlementTests.test_canonical_ordering)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 259, in test_canonical_ordering
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 259, in test_canonical_ordering
     self.assertEqual(
 AssertionError: Lists differ: [1011, 1010] != [1010, 1011]
 
@@ -299,7 +299,7 @@ First differing element 0:
 FAIL: test_config_validation (test_outputs.SettlementTests.test_config_validation)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 289, in test_config_validation
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 289, in test_config_validation
     with self.assertRaises(ValueError, msg=str(bad)):
 AssertionError: ValueError not raised : {'fee_bps': 1001}
 
@@ -307,7 +307,7 @@ AssertionError: ValueError not raised : {'fee_bps': 1001}
 FAIL: test_denom_gates (test_outputs.SettlementTests.test_denom_gates)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 143, in test_denom_gates
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 143, in test_denom_gates
     self.assertEqual(reasons(early), ["denom_not_active"])
 AssertionError: Lists differ: [] != ['denom_not_active']
 
@@ -322,7 +322,7 @@ First extra element 0:
 FAIL: test_duplicate_exact_and_conflict (test_outputs.SettlementTests.test_duplicate_exact_and_conflict)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 170, in test_duplicate_exact_and_conflict
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 170, in test_duplicate_exact_and_conflict
     self.assertEqual(result["summary"]["duplicate_count"], 1)
 AssertionError: 0 != 1
 
@@ -330,7 +330,7 @@ AssertionError: 0 != 1
 FAIL: test_finality_pending_boundary (test_outputs.SettlementTests.test_finality_pending_boundary)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 153, in test_finality_pending_boundary
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 153, in test_finality_pending_boundary
     self.assertEqual(pending["summary"]["pending_count"], 1)
 AssertionError: 0 != 1
 
@@ -338,7 +338,7 @@ AssertionError: 0 != 1
 FAIL: test_frozen_either_side (test_outputs.SettlementTests.test_frozen_either_side)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 216, in test_frozen_either_side
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 216, in test_frozen_either_side
     self.assertEqual(reasons(by_sender), ["frozen_account"])
 AssertionError: Lists differ: [] != ['frozen_account']
 
@@ -353,7 +353,7 @@ First extra element 0:
 FAIL: test_leg_conversion_dust_conservation (test_outputs.SettlementTests.test_leg_conversion_dust_conservation)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 124, in test_leg_conversion_dust_conservation
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 124, in test_leg_conversion_dust_conservation
     self.assertEqual(entry["gross_setl"], 2)
 AssertionError: 3 != 2
 
@@ -361,7 +361,7 @@ AssertionError: 3 != 2
 FAIL: test_leg_conversion_exact (test_outputs.SettlementTests.test_leg_conversion_exact)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 115, in test_leg_conversion_exact
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 115, in test_leg_conversion_exact
     self.assertEqual(entry["gross_setl"], 8000000)
 AssertionError: 10000000 != 8000000
 
@@ -369,7 +369,7 @@ AssertionError: 10000000 != 8000000
 FAIL: test_nonce_sequence_gap_and_replay (test_outputs.SettlementTests.test_nonce_sequence_gap_and_replay)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 186, in test_nonce_sequence_gap_and_replay
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 186, in test_nonce_sequence_gap_and_replay
     self.assertEqual(reasons(gap), ["nonce_gap"])
 AssertionError: Lists differ: [] != ['nonce_gap']
 
@@ -384,7 +384,7 @@ First extra element 0:
 FAIL: test_orphaned_excluded_and_slot_free (test_outputs.SettlementTests.test_orphaned_excluded_and_slot_free)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 163, in test_orphaned_excluded_and_slot_free
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 163, in test_orphaned_excluded_and_slot_free
     self.assertEqual(result["summary"]["orphaned_count"], 1)
 AssertionError: 0 != 1
 
@@ -392,7 +392,7 @@ AssertionError: 0 != 1
 FAIL: test_pending_does_not_consume_nonce (test_outputs.SettlementTests.test_pending_does_not_consume_nonce)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 211, in test_pending_does_not_consume_nonce
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 211, in test_pending_does_not_consume_nonce
     self.assertEqual(result["summary"]["pending_count"], 1)
 AssertionError: 0 != 1
 
@@ -400,12 +400,12 @@ AssertionError: 0 != 1
 FAIL: test_pending_holds_duplicate_slot (test_outputs.SettlementTests.test_pending_holds_duplicate_slot)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.dmZ7scHnaI/nop/tests/test_outputs.py", line 181, in test_pending_holds_duplicate_slot
+  File "/tmp/tmp.OlTqEXBIWr/nop/tests/test_outputs.py", line 181, in test_pending_holds_duplicate_slot
     self.assertEqual(result["summary"]["pending_count"], 1)
 AssertionError: 0 != 1
 
 ----------------------------------------------------------------------
-Ran 58 tests in 0.069s
+Ran 58 tests in 0.060s
 
 FAILED (failures=35, errors=6)
 unmodified_exit=1

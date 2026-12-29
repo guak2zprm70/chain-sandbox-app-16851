@@ -20,7 +20,14 @@
     ]
   ],
   "acyclic": true,
+  "checkpoint_dirs": [
+    "checkpoints/m1",
+    "checkpoints/m2",
+    "checkpoints/m3",
+    "checkpoints/m4"
+  ],
   "trace_entries": 4,
+  "trace_tokens_nonnegative": true,
   "checkpoints_present": true,
   "replay_pass_recorded": true,
   "problems": []

@@ -3,5 +3,5 @@
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-git apply solution/reference.patch
+python3 "$ROOT/solution/apply_patch.py" "$ROOT" "$ROOT/solution/reference.patch"
 echo "reference patch applied"

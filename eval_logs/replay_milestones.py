@@ -8,6 +8,7 @@ checkpoint was cut. Any drift fails the replay.
 
 import json
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,7 +18,8 @@ from app.settlement import CheckpointedMigrator, migrate_batch, reconcile  # noq
 
 
 def check(milestone):
-    folder = ROOT / milestone["checkpoint"]
+    started = time.perf_counter()
+    folder = ROOT / milestone["checkpoint_dir"]
     spec = json.loads((folder / "checkpoint.json").read_text(encoding="utf-8"))
     config = spec.get("config")
     if spec["probe_kind"] == "chunked":
@@ -50,8 +52,10 @@ def check(milestone):
     if not verdict["ok"]:
         problems.append(f"reconcile failed: {verdict['mismatches']}")
     status = "PASS" if not problems else "FAIL"
+    elapsed_ms = (time.perf_counter() - started) * 1000.0
     print(f"{milestone['id']} {spec['probe']} {status} "
           f"settled={result['summary']['settled_count']} "
+          f"elapsed_ms={elapsed_ms:.3f} "
           f"merkle={result['summary']['merkle_root'][:16]}")
     for problem in problems:
         print(f"  {problem}")
