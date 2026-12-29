@@ -1,0 +1,23 @@
+services:
+  app:
+    build:
+      context: .
+      target: solve
+    image: chain-sandbox-app-16851:solve
+    command: ["python3", "-m", "app.seed_chain"]
+    working_dir: /workspace/environment
+    volumes:
+      - ./environment:/workspace/environment:ro
+    network_mode: none
+    mem_limit: 768m
+    cpus: 1.0
+  verifier:
+    build:
+      context: .
+      target: verifier
+    image: chain-sandbox-app-16851:verifier
+    command: ["bash", "eval_logs/run_verify.sh"]
+    working_dir: /workspace
+    network_mode: none
+    mem_limit: 1536m
+    cpus: 2.0
