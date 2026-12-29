@@ -1,0 +1,169 @@
+{
+  "total_mutants": 32,
+  "killed": 32,
+  "survived": 0,
+  "kill_rate_percent": 100.0,
+  "duration_seconds": 7.604,
+  "results": [
+    {
+      "mutant": "fee_divisor",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "conversion_rate",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "dust_zeroed",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "finality_strict",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "orphaned_settles",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "dedupe_off",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "conflict_as_duplicate",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "frozen_off",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "self_transfer_off",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "zero_address_off",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "amount_decimals",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "amount_scale",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "nonce_gap_off",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "nonce_replay_off",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "denom_retired_off",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "denom_not_active_off",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "sender_balance_sign",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "fee_vault_credit",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "net_ignores_fee",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "merkle_odd_leaf",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "merkle_empty_root",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "ordering_reversed",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "pending_consumes_nonce",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "state_checksum_off",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "reconcile_always_ok",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "amount_cap_off",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "address_length",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "summary_fee_total",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "fee_bps_cap",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "leaf_field_order",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "genesis_hash",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "fingerprint_block",
+      "file": "environment/app/settlement.py",
+      "status": "killed"
+    }
+  ]
+}

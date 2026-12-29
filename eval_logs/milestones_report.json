@@ -1,0 +1,27 @@
+{
+  "milestones": [
+    "M1",
+    "M2",
+    "M3",
+    "M4"
+  ],
+  "edges": [
+    [
+      "M1",
+      "M2"
+    ],
+    [
+      "M2",
+      "M3"
+    ],
+    [
+      "M3",
+      "M4"
+    ]
+  ],
+  "acyclic": true,
+  "trace_entries": 4,
+  "checkpoints_present": true,
+  "replay_pass_recorded": true,
+  "problems": []
+}

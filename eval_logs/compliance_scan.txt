@@ -1,0 +1,4 @@
+third_party_packages=0
+application_imports=argparse,hashlib,json,pathlib,sys
+copyleft_dependencies=0
+problems=0
