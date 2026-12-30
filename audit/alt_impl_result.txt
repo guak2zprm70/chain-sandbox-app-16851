@@ -1,0 +1,8 @@
+command: apply solution/alt_impl.patch, then python3 -B -m unittest discover -s tests
+tree: clean copy with alternative patch applied
+result: OK (skipped=2)
+tests_run: 79
+patch_files: 3
+architecture: Decimal amount parsing, explicit ledger book object, recursive merkle reduction
+live_integration: skipped offline, runs in compose verify service
+verdict: alternative implementation passes

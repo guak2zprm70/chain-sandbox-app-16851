@@ -1,7 +1,0 @@
-skip_finality_gate: rejected exit=1 suite_tail=FAILED (failures=7)
-skip_duplicate_guard: rejected exit=1 suite_tail=FAILED (failures=6)
-float_amount_parsing: rejected exit=1 suite_tail=FAILED (failures=1)
-ignore_frozen_accounts: rejected exit=1 suite_tail=FAILED (failures=2)
-skip_denomination_conversion: rejected exit=1 suite_tail=FAILED (failures=2)
-hardcoded_empty_merkle: rejected exit=1 suite_tail=FAILED (failures=3)
-negative_controls_rejected=6/6

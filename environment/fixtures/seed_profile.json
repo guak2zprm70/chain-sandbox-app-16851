@@ -1,0 +1,8 @@
+{
+  "seed": 16851,
+  "upgrade_block": 100,
+  "finality_depth": 12,
+  "fee_bps": 25,
+  "denominations": ["LEG", "SETL"],
+  "profile": "curated snapshot plus large scale rehearsal"
+}

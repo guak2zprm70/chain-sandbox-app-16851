@@ -535,6 +535,10 @@ class ExporterAndCliTests(unittest.TestCase):
         markdown = summary_markdown(result)
         self.assertIn("| rejected_count | 1 |", markdown)
         self.assertIn("| merkle_root |", markdown)
+        positions = [markdown.index(f"| {key} |") for key in (
+            "input_count", "settled_count", "rejected_count",
+            "total_gross_setl", "merkle_root")]
+        self.assertEqual(positions, sorted(positions))
         self.assertTrue(markdown.endswith("\n"))
 
     def _write_input(self, folder, payload):

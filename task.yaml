@@ -4,19 +4,27 @@ category: B4
 difficulty: hard
 domain: blockchain_settlement
 type: large_scale_migration_upgrade
+version: 3.0.0
 seed: 16851
 environment:
   dockerfile: Dockerfile
   compose: docker-compose.yml
+  requirements_lock: requirements.lock
   solve_mounts:
     - environment
   solve_excludes:
     - tests
     - solution
-    - eval_logs
+    - audit
     - checkpoints
     - milestones
-  network_at_runtime: none
+  services:
+    db: postgres:16.4-alpine
+    cache: redis:7.2-alpine
+    api: app.main on port 8080
+    solve: starter source only
+    verify: full suite with REQUIRE_LIVE_INFRA=1
+  network: internal bridge labnet
   resources:
     cpus: 2
     memory_mb: 1536
@@ -26,14 +34,16 @@ solution:
   alt_impl_patch: solution/alt_impl.patch
 tests:
   behavior: tests/test_outputs.py
+  modules: tests/test_modules.py
   anti_cheat: tests/test_anti_cheat.py
+  live_integration: tests/test_live_integration.py
   runner: python3 -m unittest discover -s tests
 milestones:
   dag: milestones/DAG.json
-  trace: milestones/trace.jsonl
   checkpoints: checkpoints
-eval_logs:
-  verify: eval_logs/run_verify.sh
-  mutants: eval_logs/run_mutants.py
-  negative_controls: eval_logs/run_negative_controls.py
+audit:
+  verify: audit/verify_all.sh
+  mutants: audit/run_mutants.py
+  negative_controls: audit/run_negative_controls.py
+  compliance: audit/scan_compliance.py
 license: MIT

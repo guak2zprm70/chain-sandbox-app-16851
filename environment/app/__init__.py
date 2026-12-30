@@ -5,6 +5,7 @@ from .settlement import (
     compute_merkle_root,
     migrate_batch,
     normalize_address,
+    normalize_tx_hash,
     parse_amount,
     reconcile,
 )
@@ -14,6 +15,7 @@ __all__ = [
     "compute_merkle_root",
     "migrate_batch",
     "normalize_address",
+    "normalize_tx_hash",
     "parse_amount",
     "reconcile",
 ]

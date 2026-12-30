@@ -1,0 +1,8 @@
+modules=27
+source_bytes=78513
+orphan_modules=0
+duplicate_line_rate=0.1784
+duplicate_files=0
+application_imports=argparse,dataclasses,hashlib,http,json,os,pathlib,pg8000,redis,sys,time
+copyleft_dependencies=0
+problems=0

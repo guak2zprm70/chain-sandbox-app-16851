@@ -1,23 +1,131 @@
 services:
-  app:
-    build:
-      context: .
-      target: solve
-    image: chain-sandbox-app-16851:solve
-    command: ["python3", "-m", "app.seed_chain"]
-    working_dir: /workspace/environment
+  db:
+    image: postgres:16.4-alpine
+    environment:
+      POSTGRES_DB: chain_lab
+      POSTGRES_USER: chain
+      POSTGRES_PASSWORD: chain_lab_password
     volumes:
-      - ./environment:/workspace/environment:ro
-    network_mode: none
+      - ./environment/db/init:/docker-entrypoint-initdb.d:ro
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chain -d chain_lab"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    networks:
+      - labnet
     mem_limit: 768m
     cpus: 1.0
-  verifier:
-    build:
-      context: .
-      target: verifier
-    image: chain-sandbox-app-16851:verifier
-    command: ["bash", "eval_logs/run_verify.sh"]
+  cache:
+    image: redis:7.2-alpine
+    command: ["redis-server", "--appendonly", "no", "--save", ""]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 3s
+    networks:
+      - labnet
+    mem_limit: 256m
+    cpus: 0.5
+  api:
+    build: .
+    image: chain-sandbox-app-16851:local
+    command: ["python3", "-B", "-m", "app.main"]
+    working_dir: /workspace/environment
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: chain_lab
+      PGUSER: chain
+      PGPASSWORD: chain_lab_password
+      REDIS_HOST: cache
+      REDIS_PORT: "6379"
+      API_HOST: 0.0.0.0
+      API_PORT: "8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python3", "-B", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - labnet
+    mem_limit: 768m
+    cpus: 1.0
+  solve:
+    build: .
+    image: chain-sandbox-app-16851:local
+    command: ["python3", "-B", "-m", "app.main", "summary"]
+    working_dir: /workspace/environment
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: chain_lab
+      PGUSER: chain
+      PGPASSWORD: chain_lab_password
+      REDIS_HOST: cache
+      REDIS_PORT: "6379"
+    volumes:
+      - ./environment:/workspace/environment:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    networks:
+      - labnet
+    mem_limit: 768m
+    cpus: 1.0
+  verify:
+    build: .
+    image: chain-sandbox-app-16851:local
+    command: ["python3", "-B", "-m", "unittest", "discover", "-s", "tests", "-v"]
     working_dir: /workspace
-    network_mode: none
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: chain_lab
+      PGUSER: chain
+      PGPASSWORD: chain_lab_password
+      REDIS_HOST: cache
+      REDIS_PORT: "6379"
+      API_BASE_URL: http://api:8080
+      REQUIRE_LIVE_INFRA: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./tests:/workspace/tests:ro
+      - ./checkpoints:/workspace/checkpoints:ro
+      - ./milestones:/workspace/milestones:ro
+      - ./docker-compose.yml:/workspace/docker-compose.yml:ro
+      - ./Dockerfile:/workspace/Dockerfile:ro
+      - ./instruction.md:/workspace/instruction.md:ro
+      - ./task.yaml:/workspace/task.yaml:ro
+      - ./requirements.lock:/workspace/requirements.lock:ro
+      - ./spdx_inventory.json:/workspace/spdx_inventory.json:ro
+      - ./LICENSE_AND_PROVENANCE.md:/workspace/LICENSE_AND_PROVENANCE.md:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    networks:
+      - labnet
     mem_limit: 1536m
     cpus: 2.0
+networks:
+  labnet:
+    driver: bridge
+    internal: true
+volumes:
+  db_data:

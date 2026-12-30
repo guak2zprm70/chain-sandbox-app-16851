@@ -140,3 +140,30 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def describe_snapshot():
+    """Counts by status and denomination for the seeded snapshot."""
+    records, config = build_snapshot()
+    counts = {}
+    for record in records:
+        key = record["status"] + ":" + record["denom"]
+        counts[key] = counts.get(key, 0) + 1
+    return {
+        "seed": SEED,
+        "upgrade_block": UPGRADE_BLOCK,
+        "record_count": len(records),
+        "counts": dict(sorted(counts.items())),
+        "config": config,
+    }
+
+
+def describe_large_snapshot(count=600):
+    records, config = build_large_snapshot(count)
+    senders = sorted({record["sender"] for record in records})
+    return {
+        "seed": SEED,
+        "record_count": len(records),
+        "sender_count": len(senders),
+        "config": config,
+    }

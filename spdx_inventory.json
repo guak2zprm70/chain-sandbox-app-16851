@@ -1,0 +1,17 @@
+{
+  "components": [
+    {"name": "chain-sandbox-app", "version": "3.0.0", "spdx": "MIT", "source": "original work for this task"},
+    {"name": "python", "version": "3.12.7", "spdx": "PSF-2.0", "source": "python:3.12.7-slim-bookworm"},
+    {"name": "pg8000", "version": "1.31.2", "spdx": "BSD-3-Clause", "source": "requirements.lock direct dependency"},
+    {"name": "redis", "version": "5.2.1", "spdx": "MIT", "source": "requirements.lock direct dependency"},
+    {"name": "asn1crypto", "version": "1.5.1", "spdx": "MIT", "source": "transitive dependency of scramp"},
+    {"name": "scramp", "version": "1.5.0", "spdx": "MIT", "source": "transitive dependency of pg8000"},
+    {"name": "python-dateutil", "version": "4.0.0", "spdx": "Apache-2.0 OR BSD-3-Clause", "source": "transitive dependency of pg8000"},
+    {"name": "tzdata", "version": "2026.6", "spdx": "Apache-2.0", "source": "transitive dependency of python-dateutil"},
+    {"name": "postgresql", "version": "16.4", "spdx": "PostgreSQL", "source": "postgres:16.4-alpine compose service"},
+    {"name": "redis-server", "version": "7.2", "spdx": "BSD-3-Clause", "source": "redis:7.2-alpine compose service"}
+  ],
+  "direct_dependencies": ["pg8000==1.31.2", "redis==5.2.1"],
+  "copyleft_dependencies": [],
+  "problems": []
+}

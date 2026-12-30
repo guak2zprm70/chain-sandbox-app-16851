@@ -1,0 +1,6 @@
+command: python3 -B -m unittest discover -s tests
+tree: unmodified starter, clean copy
+result: FAILED (failures=36, errors=5, skipped=2)
+tests_run: 79
+live_integration: skipped offline, runs in compose verify service
+verdict: starter fails as required

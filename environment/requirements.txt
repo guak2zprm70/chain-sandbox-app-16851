@@ -1,2 +1,0 @@
-# Standard library only. No third party packages are installed.
-# Python 3.12.7, PSF-2.0. See LICENSING.md for the full inventory.

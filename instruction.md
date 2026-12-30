@@ -2,15 +2,24 @@
 
 ## Runbook opening
 
-Build the offline container first, then work inside the clean room:
+Build the container first, then work inside the isolated stack:
 
     docker compose build --no-cache
-    docker compose run --rm app python3 -m app.seed_chain
+    docker compose run --rm solve
+    docker compose run --rm verify
     docker compose down -v --remove-orphans
 
 The solve surface is the `environment/` folder only. The image pins
-Python 3.12.7 and installs no third party packages, so the build and the
-run need no network. Teardown is the single compose down command above.
+Python 3.12.7 and installs the locked drivers from
+`requirements.lock`: pg8000 1.31.2 for PostgreSQL and redis 5.2.1
+for the cache, with their pinned transitive dependencies. The
+compose stack runs on an internal bridge network with five services:
+`db` is PostgreSQL 16.4 with the schema in `environment/db/init/`,
+`cache` is Redis 7.2, `api` serves HTTP on port 8080, `solve` mounts
+only the starter source, and `verify` runs the full suite including
+live integration checks against the real database, cache and API.
+Teardown is the single compose down command above, which removes
+containers, volumes and orphans in one step.
 
 ## Situation
 
@@ -20,10 +29,10 @@ only SETL is valid. The operations team must migrate a large legacy
 snapshot into the upgraded ledger without losing or inventing a single
 minor unit, while fork records, replays, frozen counterparties, and
 unfinalized transfers are kept out of the settled set. The starter
-engine in `environment/app/settlement.py` predates the upgrade rules:
-it uses float arithmetic, settles orphaned and unfinalized records,
-ignores fees and denomination conversion, and has no replay protection.
-Rewrite it so the contract below holds exactly.
+engine in `environment/app/settlement.py` and its helper modules
+predate the upgrade rules. Rewrite the engine so the contract below
+holds exactly, keeping the operations modules wired through the main
+entrypoint in `environment/app/main.py`.
 
 ## Public API
 
@@ -181,9 +190,35 @@ fork copies, exact duplicates, and pending records. Its accounting
 identity and chunked equivalence must hold at that scale, and the
 seed demo prints both the curated and large summaries.
 
+## Service contract
+
+The application package is split across focused modules for amounts,
+addresses, configuration, validation, fees, merkle commitment, the
+balance book, duplicate slots, nonce sequencing, checkpoints,
+reconciliation, reporting, metrics and audit. The main entrypoint
+imports and calls every module. Persistence uses the pg8000 DBAPI
+driver whenever PGHOST is set: each migration writes its run row,
+settlement rows and balance deltas to PostgreSQL in one transaction
+and closes the connection in a finally block. The cache uses the
+redis client whenever REDIS_HOST is set: the latest summary, the
+merkle root and the settled transaction index are stored with a time
+to live, and the client is closed in a finally block. Without those
+environment variables, in memory stand ins with the same interface
+serve local unit runs.
+
+The HTTP service is a ThreadingHTTPServer on a real TCP port. GET
+/health probes PostgreSQL with SELECT 1 and Redis with PING and
+reports both backends. POST /migrate accepts a records list with an
+optional config, runs the current settlement engine through an
+injected callback resolved at call time, persists and caches the
+result, and returns the full result document including persistence
+and cache receipts. GET /summary returns the cached summary.
+
 ## Constraints
 
-Standard library only. No network, no subprocess, no reading outside
-the application package, and no hardcoded answers for the seeded
-snapshot. The seeded data in `environment/app/seed_chain.py` is
-synthetic and deterministic. Keep it that way.
+Python standard library plus the two locked drivers, pg8000 and
+redis, are the only imports allowed in the application package. No
+subprocess, no raw socket code, and no reading outside the
+application package. The seeded data in
+`environment/app/seed_chain.py` is synthetic and deterministic. Keep
+it that way. Version 3.0.0 of this task environment.

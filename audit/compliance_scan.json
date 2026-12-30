@@ -1,0 +1,33 @@
+{
+  "application_imports": [
+    "argparse",
+    "dataclasses",
+    "hashlib",
+    "http",
+    "json",
+    "os",
+    "pathlib",
+    "pg8000",
+    "redis",
+    "sys",
+    "time"
+  ],
+  "copyleft_dependencies": [],
+  "duplicate_files": [],
+  "pins": {
+    "asn1crypto": "1.5.1",
+    "pg8000": "1.31.2",
+    "python-dateutil": "4.0.0",
+    "redis": "5.2.1",
+    "scramp": "1.5.0",
+    "tzdata": "2026.6"
+  },
+  "problems": [],
+  "reachability": {
+    "duplicate_line_rate": 0.1784,
+    "modules": 27,
+    "orphans": [],
+    "source_bytes": 78513
+  },
+  "spdx_components": 10
+}

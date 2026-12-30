@@ -1,24 +1,16 @@
-FROM python:3.12.7-slim-bookworm AS base
+FROM python:3.12.7-slim-bookworm
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 WORKDIR /workspace
 
-COPY environment/requirements.txt /tmp/requirements.txt
-RUN pip install --no-cache-dir -r /tmp/requirements.txt
+COPY requirements.lock /workspace/requirements.lock
+RUN pip install --no-cache-dir -r requirements.lock
 
-FROM base AS solve
-COPY environment /workspace/environment
+COPY environment/app /workspace/environment/app
+COPY environment/db/init /workspace/environment/db/init
+COPY environment/fixtures /workspace/environment/fixtures
+COPY instruction.md /workspace/instruction.md
+
 WORKDIR /workspace/environment
-CMD ["python3", "-m", "app.seed_chain"]
-
-FROM base AS verifier
-COPY environment /workspace/environment
-COPY tests /workspace/tests
-COPY solution /workspace/solution
-COPY eval_logs /workspace/eval_logs
-COPY milestones /workspace/milestones
-COPY checkpoints /workspace/checkpoints
-COPY docs /workspace/docs
-COPY instruction.md task.yaml LICENSE LICENSING.md README.md SHA256SUMS /workspace/
-WORKDIR /workspace
-CMD ["bash", "eval_logs/run_verify.sh"]
+EXPOSE 8080
+CMD ["python3", "-B", "-m", "app.main"]
