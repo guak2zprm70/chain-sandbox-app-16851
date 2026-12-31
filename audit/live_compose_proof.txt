@@ -10,7 +10,10 @@
 - runner: live_docker_compose
 - verify_rc: 1
 - tail:
-_pending_holds_duplicate_slot (test_outputs.SettlementTests.test_pending_holds_duplicate_slot)
+tionError: 0 != 1
+
+======================================================================
+FAIL: test_pending_holds_duplicate_slot (test_outputs.SettlementTests.test_pending_holds_duplicate_slot)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
   File "/workspace/tests/test_outputs.py", line 181, in test_pending_holds_duplicate_slot
@@ -18,7 +21,7 @@ Traceback (most recent call last):
 AssertionError: 0 != 1
 
 ----------------------------------------------------------------------
-Ran 79 tests in 1.753s
+Ran 79 tests in 2.365s
 
 FAILED (failures=37, errors=5)
 
@@ -30,17 +33,18 @@ FAILED (failures=37, errors=5)
 6
 - live_redis_proof:
 3
-total_commands_processed:30
+total_commands_processed:40
 keyspace_hits:6
 keyspace_misses:0
 - tail:
-ttlementTests.test_pending_does_not_consume_nonce) ... ok
+ts.test_orphaned_excluded_and_slot_free) ... ok
+test_pending_does_not_consume_nonce (test_outputs.SettlementTests.test_pending_does_not_consume_nonce) ... ok
 test_pending_holds_duplicate_slot (test_outputs.SettlementTests.test_pending_holds_duplicate_slot) ... ok
 test_starting_nonce_and_case_insensitive_sender (test_outputs.SettlementTests.test_starting_nonce_and_case_insensitive_sender) ... ok
 test_summary_accounting_identity (test_outputs.SettlementTests.test_summary_accounting_identity) ... ok
 
 ----------------------------------------------------------------------
-Ran 79 tests in 1.625s
+Ran 79 tests in 1.872s
 
 OK
 
@@ -48,12 +52,13 @@ OK
 - runner: live_docker_compose
 - verify_rc: 0
 - tail:
-ttlementTests.test_pending_does_not_consume_nonce) ... ok
+ts.test_orphaned_excluded_and_slot_free) ... ok
+test_pending_does_not_consume_nonce (test_outputs.SettlementTests.test_pending_does_not_consume_nonce) ... ok
 test_pending_holds_duplicate_slot (test_outputs.SettlementTests.test_pending_holds_duplicate_slot) ... ok
 test_starting_nonce_and_case_insensitive_sender (test_outputs.SettlementTests.test_starting_nonce_and_case_insensitive_sender) ... ok
 test_summary_accounting_identity (test_outputs.SettlementTests.test_summary_accounting_identity) ... ok
 
 ----------------------------------------------------------------------
-Ran 79 tests in 1.629s
+Ran 79 tests in 1.799s
 
 OK
