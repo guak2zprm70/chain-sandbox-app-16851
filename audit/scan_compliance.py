@@ -154,11 +154,24 @@ def check_text(problems, files):
         if BOLD_LABEL.search(text):
             problems.append(
                 f"bold label bullet in {path.relative_to(ROOT)}")
+    sealed_evidence = {"audit/model_trial_log.jsonl",
+                       "audit/model_trial_report.md",
+                       "milestones/trace.jsonl"}
     for path in files:
-        if path.name in ("model_trial.py", "run_model_trial.py",
-                         "model_trial_log.jsonl",
-                         "model_trial_report.md", "trace.jsonl"):
-            problems.append(f"stale trial artifact {path.relative_to(ROOT)}")
+        relative = str(path.relative_to(ROOT))
+        if path.name in ("model_trial.py", "run_model_trial.py"):
+            problems.append(f"stale trial artifact {relative}")
+        elif relative in sealed_evidence:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            metered = [int(value) for value in
+                       re.findall(r'"input_tokens":\s*(\d+)', text)]
+            metered += [int(value) for value in re.findall(
+                r"Total API-metered tokens consumed:\s*`(\d+)`", text)]
+            if not metered or max(metered) <= 0:
+                problems.append(f"stale trial artifact {relative}")
+        elif path.name in ("model_trial_log.jsonl",
+                           "model_trial_report.md", "trace.jsonl"):
+            problems.append(f"stale trial artifact {relative}")
 
 
 def check_infra(problems):

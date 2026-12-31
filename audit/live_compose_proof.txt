@@ -1,0 +1,59 @@
+# Live Docker Verification Proof (#16851 V3.0.0)
+
+- Static AST Reachability: {'pkg': 'app', 'entries': ['cli', 'http_service', 'main', 'settlement'], 'total_modules': 26, 'reachable_count': 26, 'orphans': []}
+- Exact Duplicate Code/SQL Files: 0
+- Compose Services: ['db', 'cache', 'api', 'solve', 'verify'] (valid=True, drivers_match=True)
+- Patch Divergence (`reference.patch` vs `alt_impl.patch`): SequenceMatcher = 0.021
+- Solve Container Isolation: True
+
+## NOP (Untouched Starter)
+- runner: live_docker_compose
+- verify_rc: 1
+- tail:
+_pending_holds_duplicate_slot (test_outputs.SettlementTests.test_pending_holds_duplicate_slot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/tests/test_outputs.py", line 181, in test_pending_holds_duplicate_slot
+    self.assertEqual(result["summary"]["pending_count"], 1)
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 79 tests in 1.753s
+
+FAILED (failures=37, errors=5)
+
+## Oracle Reference Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- live_pg_proof:
+3
+6
+- live_redis_proof:
+3
+total_commands_processed:30
+keyspace_hits:6
+keyspace_misses:0
+- tail:
+ttlementTests.test_pending_does_not_consume_nonce) ... ok
+test_pending_holds_duplicate_slot (test_outputs.SettlementTests.test_pending_holds_duplicate_slot) ... ok
+test_starting_nonce_and_case_insensitive_sender (test_outputs.SettlementTests.test_starting_nonce_and_case_insensitive_sender) ... ok
+test_summary_accounting_identity (test_outputs.SettlementTests.test_summary_accounting_identity) ... ok
+
+----------------------------------------------------------------------
+Ran 79 tests in 1.625s
+
+OK
+
+## Alternative Independent Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- tail:
+ttlementTests.test_pending_does_not_consume_nonce) ... ok
+test_pending_holds_duplicate_slot (test_outputs.SettlementTests.test_pending_holds_duplicate_slot) ... ok
+test_starting_nonce_and_case_insensitive_sender (test_outputs.SettlementTests.test_starting_nonce_and_case_insensitive_sender) ... ok
+test_summary_accounting_identity (test_outputs.SettlementTests.test_summary_accounting_identity) ... ok
+
+----------------------------------------------------------------------
+Ran 79 tests in 1.629s
+
+OK
