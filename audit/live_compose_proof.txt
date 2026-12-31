@@ -21,7 +21,7 @@ Traceback (most recent call last):
 AssertionError: 0 != 1
 
 ----------------------------------------------------------------------
-Ran 67 tests in 3.053s
+Ran 67 tests in 5.132s
 
 FAILED (failures=36, errors=6)
 
@@ -33,7 +33,7 @@ FAILED (failures=36, errors=6)
 11
 - live_redis_proof:
 3
-total_commands_processed:52
+total_commands_processed:53
 keyspace_hits:7
 keyspace_misses:0
 - tail:
@@ -44,7 +44,7 @@ test_starting_nonce_and_case_insensitive_sender (test_outputs.SettlementTests.te
 test_summary_accounting_identity (test_outputs.SettlementTests.test_summary_accounting_identity) ... ok
 
 ----------------------------------------------------------------------
-Ran 67 tests in 2.461s
+Ran 67 tests in 5.199s
 
 OK
 
@@ -59,6 +59,6 @@ test_starting_nonce_and_case_insensitive_sender (test_outputs.SettlementTests.te
 test_summary_accounting_identity (test_outputs.SettlementTests.test_summary_accounting_identity) ... ok
 
 ----------------------------------------------------------------------
-Ran 67 tests in 2.232s
+Ran 67 tests in 4.292s
 
 OK
