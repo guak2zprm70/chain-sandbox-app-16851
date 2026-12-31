@@ -1,7 +1,7 @@
 command: apply solution/reference.patch, then python3 -B -m unittest discover -s tests
 tree: clean copy with reference patch applied
 result: OK (skipped=2)
-tests_run: 79
+tests_run: 67
 patch_files: 13
 live_integration: skipped offline, runs in compose verify service
 verdict: reference implementation passes
