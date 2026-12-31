@@ -77,7 +77,7 @@ services:
       REDIS_HOST: cache
       REDIS_PORT: "6379"
     volumes:
-      - ./environment:/workspace/environment:ro
+      - ./environment:/workspace/environment
     depends_on:
       db:
         condition: service_healthy
@@ -104,6 +104,7 @@ services:
       REQUIRE_LIVE_INFRA: "1"
       PYTHONDONTWRITEBYTECODE: "1"
     volumes:
+      - ./environment:/workspace/environment:ro
       - ./tests:/workspace/tests:ro
       - ./checkpoints:/workspace/checkpoints:ro
       - ./milestones:/workspace/milestones:ro

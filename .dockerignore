@@ -1,0 +1,9 @@
+.git
+tests/
+solution/
+audit/
+checkpoints/
+milestones/
+docs/
+*.pyc
+__pycache__/

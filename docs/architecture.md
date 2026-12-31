@@ -59,7 +59,9 @@ in a finally block. The API health endpoint probes the database
 with SELECT 1 and the cache with PING. The migrate endpoint resolves
 the settlement engine at call time through an injected callback, so
 HTTP behaviour always matches the engine code in the tree, including
-after either solution patch is applied and the stack is rebuilt.
+after either solution patch is applied, without rebuilding
+the image, because the api and verify services mount the starter
+source read only and solve mounts it writable.
 
 ## Chunked migration and resume
 
