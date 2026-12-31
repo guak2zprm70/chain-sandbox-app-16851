@@ -21,20 +21,20 @@ Traceback (most recent call last):
 AssertionError: 0 != 1
 
 ----------------------------------------------------------------------
-Ran 79 tests in 2.365s
+Ran 67 tests in 3.053s
 
-FAILED (failures=37, errors=5)
+FAILED (failures=36, errors=6)
 
 ## Oracle Reference Solution
 - runner: live_docker_compose
 - verify_rc: 0
 - live_pg_proof:
 3
-6
+11
 - live_redis_proof:
 3
-total_commands_processed:40
-keyspace_hits:6
+total_commands_processed:52
+keyspace_hits:7
 keyspace_misses:0
 - tail:
 ts.test_orphaned_excluded_and_slot_free) ... ok
@@ -44,7 +44,7 @@ test_starting_nonce_and_case_insensitive_sender (test_outputs.SettlementTests.te
 test_summary_accounting_identity (test_outputs.SettlementTests.test_summary_accounting_identity) ... ok
 
 ----------------------------------------------------------------------
-Ran 79 tests in 1.872s
+Ran 67 tests in 2.461s
 
 OK
 
@@ -59,6 +59,6 @@ test_starting_nonce_and_case_insensitive_sender (test_outputs.SettlementTests.te
 test_summary_accounting_identity (test_outputs.SettlementTests.test_summary_accounting_identity) ... ok
 
 ----------------------------------------------------------------------
-Ran 79 tests in 1.799s
+Ran 67 tests in 2.232s
 
 OK
